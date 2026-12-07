@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "ArenaMeta": {
+      "title": "ArenaMeta",
+      "description": "Tracks the active leaderboard and review epoch for passcode-guarded resets.",
+      "type": "object",
+      "properties": {
+        "epoch": {
+          "type": "integer",
+          "description": "Current active leaderboard/review season number (starts at 1, increments by 1 on reset)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the epoch was initialized or reset."
+        }
+      },
+      "required": ["epoch", "updatedAt"]
+    },
+    "ResetProof": {
+      "title": "ResetProof",
+      "description": "Write-only verification document validated atomically in Firestore rules during a passcode reset.",
+      "type": "object",
+      "properties": {
+        "epoch": {
+          "type": "integer",
+          "description": "Target epoch matching the ArenaMeta update in the same batch."
+        },
+        "passcode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Reset passcode verified via SHA-256 inside Firestore security rules."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the reset batch."
+        }
+      },
+      "required": ["epoch", "passcode", "updatedAt"]
+    },
+    "PlayerScore": {
+      "title": "PlayerScore",
+      "description": "Stores a single eligible student's highest scores and achievement timestamps across the 3 game modes for an epoch.",
+      "type": "object",
+      "properties": {
+        "epoch": {
+          "type": "integer",
+          "description": "Active epoch number."
+        },
+        "playerKey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Normalized case-insensitive key: name|className."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name preserved from first entry."
+        },
+        "className": {
+          "type": "string",
+          "enum": [
+            "10 Toán",
+            "10 Hóa",
+            "10 Lí-Hóa",
+            "10 Lí",
+            "10 Anh 1",
+            "10 Sinh 1",
+            "10 Sinh 2",
+            "10 Văn 1",
+            "10 Địa 1",
+            "10 Địa 2",
+            "10 Anh 2",
+            "10 Anh 3",
+            "10 Pháp 1",
+            "10 Nhật",
+            "10 Trung",
+            "10 Hàn"
+          ],
+          "description": "Eligible class name (10 Tin is excluded from shared leaderboards)."
+        },
+        "compoundScore": {
+          "type": "integer",
+          "description": "Personal best score in Ghép Hợp Chất (0..100000)."
+        },
+        "compoundAt": {
+          "type": "integer",
+          "description": "Epoch ms timestamp when compoundScore was achieved."
+        },
+        "mineScore": {
+          "type": "integer",
+          "description": "Personal best score in Hầm Mỏ Nguyên Tố (0..100000)."
+        },
+        "mineAt": {
+          "type": "integer",
+          "description": "Epoch ms timestamp when mineScore was achieved."
+        },
+        "reflexScore": {
+          "type": "integer",
+          "description": "Personal best score in Đấu Trường Phản Xạ (0..100000)."
+        },
+        "reflexAt": {
+          "type": "integer",
+          "description": "Epoch ms timestamp when reflexScore was achieved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "epoch",
+        "playerKey",
+        "name",
+        "className",
+        "compoundScore",
+        "compoundAt",
+        "mineScore",
+        "mineAt",
+        "reflexScore",
+        "reflexAt",
+        "updatedAt"
+      ]
+    },
+    "GameReview": {
+      "title": "GameReview",
+      "description": "Stores at most one star rating and optional comment per player in an epoch.",
+      "type": "object",
+      "properties": {
+        "epoch": {
+          "type": "integer",
+          "description": "Active epoch number."
+        },
+        "playerKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Normalized player key (or legacy key)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Player display name."
+        },
+        "className": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Player class name."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["compound", "mine", "reflex", "legacy"],
+          "description": "Game mode reviewed."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Plain-text review comment up to 300 characters."
+        },
+        "createdAtMs": {
+          "type": "integer",
+          "description": "Client timestamp ms for chronological ordering."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        }
+      },
+      "required": [
+        "epoch",
+        "playerKey",
+        "name",
+        "className",
+        "mode",
+        "rating",
+        "comment",
+        "createdAtMs",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/ArenaMeta" },
+      "description": "Active epoch metadata (`arena`) and write-only reset proof (`resetProof`)."
+    },
+    "/players/{playerDocId}": {
+      "schema": { "$ref": "#/entities/PlayerScore" },
+      "description": "Eligible player high scores keyed by `{epoch}_{playerHash}`."
+    },
+    "/reviews/{reviewDocId}": {
+      "schema": { "$ref": "#/entities/GameReview" },
+      "description": "One-time player reviews keyed by `{epoch}_{playerHash}`."
+    }
+  }
+}

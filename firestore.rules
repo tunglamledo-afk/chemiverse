@@ -1,0 +1,182 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidEpoch(val) {
+      return val is int && val >= 1 && val <= 1000000;
+    }
+
+    function isEligibleClass(cls) {
+      return cls in [
+        '10 Toán',
+        '10 Hóa',
+        '10 Lí-Hóa',
+        '10 Lí',
+        '10 Anh 1',
+        '10 Sinh 1',
+        '10 Sinh 2',
+        '10 Văn 1',
+        '10 Địa 1',
+        '10 Địa 2',
+        '10 Anh 2',
+        '10 Anh 3',
+        '10 Pháp 1',
+        '10 Nhật',
+        '10 Trung',
+        '10 Hàn'
+      ];
+    }
+
+    function isValidScoreValue(v) {
+      return v is int && v >= 0 && v <= 100000;
+    }
+
+    function isValidTimestampMs(v) {
+      return v is int && v >= 0 && v <= 9999999999999;
+    }
+
+    function isValidPlayerScore(data) {
+      return data.keys().hasAll([
+        'epoch', 'playerKey', 'name', 'className',
+        'compoundScore', 'compoundAt', 'mineScore', 'mineAt',
+        'reflexScore', 'reflexAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'epoch', 'playerKey', 'name', 'className',
+        'compoundScore', 'compoundAt', 'mineScore', 'mineAt',
+        'reflexScore', 'reflexAt', 'updatedAt'
+      ])
+      && isValidEpoch(data.epoch)
+      && data.playerKey is string && data.playerKey.size() >= 3 && data.playerKey.size() <= 140
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+      && data.className is string && data.className.size() >= 1 && data.className.size() <= 30
+      && isEligibleClass(data.className)
+      && isValidScoreValue(data.compoundScore)
+      && isValidTimestampMs(data.compoundAt)
+      && isValidScoreValue(data.mineScore)
+      && isValidTimestampMs(data.mineAt)
+      && isValidScoreValue(data.reflexScore)
+      && isValidTimestampMs(data.reflexAt)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGameReview(data) {
+      return data.keys().hasAll([
+        'epoch', 'playerKey', 'name', 'className',
+        'mode', 'rating', 'comment', 'createdAtMs', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'epoch', 'playerKey', 'name', 'className',
+        'mode', 'rating', 'comment', 'createdAtMs', 'updatedAt'
+      ])
+      && isValidEpoch(data.epoch)
+      && data.playerKey is string && data.playerKey.size() >= 1 && data.playerKey.size() <= 140
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+      && data.className is string && data.className.size() <= 30
+      && data.className != '10 Tin'
+      && data.mode in ['compound', 'mine', 'reflex', 'legacy']
+      && data.rating is int && data.rating >= 1 && data.rating <= 5
+      && data.comment is string && data.comment.size() <= 300
+      && isValidTimestampMs(data.createdAtMs)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidResetProof(data) {
+      return data.keys().hasAll(['epoch', 'passcode', 'updatedAt'])
+        && data.keys().hasOnly(['epoch', 'passcode', 'updatedAt'])
+        && isValidEpoch(data.epoch)
+        && data.passcode is string && data.passcode.size() >= 1 && data.passcode.size() <= 128
+        && hashing.sha256(data.passcode.toUtf8()).toHexString().lower() == 'a5a495cbe780ad16c2562d5af0e63d4331558df7f6a60d0cbf1350d7e107daa2'
+        && data.updatedAt == request.time;
+    }
+
+    function isValidArenaMeta(data) {
+      return data.keys().hasAll(['epoch', 'updatedAt'])
+        && data.keys().hasOnly(['epoch', 'updatedAt'])
+        && isValidEpoch(data.epoch)
+        && data.updatedAt == request.time;
+    }
+
+    function hasValidResetProofAfter(targetEpoch) {
+      return existsAfter(/databases/$(database)/documents/meta/resetProof)
+        && getAfter(/databases/$(database)/documents/meta/resetProof).data.epoch == targetEpoch
+        && getAfter(/databases/$(database)/documents/meta/resetProof).data.passcode is string
+        && hashing.sha256(getAfter(/databases/$(database)/documents/meta/resetProof).data.passcode.toUtf8()).toHexString().lower() == 'a5a495cbe780ad16c2562d5af0e63d4331558df7f6a60d0cbf1350d7e107daa2';
+    }
+
+    // Connection check document from startup testConnection()
+    match /test/{testId} {
+      allow get: if isValidId(testId) && testId == 'connection';
+      allow list, write: if false;
+    }
+
+    // Epoch metadata & write-only reset proof
+    match /meta/{metaId} {
+      allow get: if isValidId(metaId) && metaId == 'arena';
+      allow list, delete: if false;
+
+      allow create: if isValidId(metaId) && (
+        (metaId == 'resetProof' && isValidResetProof(incoming())) ||
+        (metaId == 'arena' && isValidArenaMeta(incoming()) && incoming().epoch == 2 && hasValidResetProofAfter(incoming().epoch))
+      );
+
+      allow update: if isValidId(metaId) && (
+        (metaId == 'resetProof' && isValidResetProof(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['epoch', 'passcode', 'updatedAt'])) ||
+        (metaId == 'arena' && isValidArenaMeta(incoming()) && incoming().epoch == existing().epoch + 1 && incoming().diff(existing()).affectedKeys().hasOnly(['epoch', 'updatedAt']) && hasValidResetProofAfter(incoming().epoch))
+      );
+    }
+
+    // Eligible student high scores per epoch
+    match /players/{playerDocId} {
+      allow get: if isValidId(playerDocId) && (resource == null || isValidEpoch(existing().epoch));
+      allow list: if isValidEpoch(existing().epoch);
+      allow delete: if false;
+
+      allow create: if isValidId(playerDocId)
+        && isValidPlayerScore(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(playerDocId)
+        && isValidPlayerScore(incoming())
+        && incoming().epoch == existing().epoch
+        && incoming().playerKey == existing().playerKey
+        && incoming().name == existing().name
+        && incoming().className == existing().className
+        && incoming().compoundScore >= existing().compoundScore
+        && incoming().mineScore >= existing().mineScore
+        && incoming().reflexScore >= existing().reflexScore
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'compoundScore', 'compoundAt', 'mineScore', 'mineAt',
+          'reflexScore', 'reflexAt', 'updatedAt'
+        ]);
+    }
+
+    // One-time student review per epoch (create once, never overwrite)
+    match /reviews/{reviewDocId} {
+      allow get: if isValidId(reviewDocId) && (resource == null || isValidEpoch(existing().epoch));
+      allow list: if isValidEpoch(existing().epoch);
+      allow update, delete: if false;
+
+      allow create: if isValidId(reviewDocId)
+        && isValidGameReview(incoming())
+        && incoming().updatedAt == request.time;
+    }
+  }
+}

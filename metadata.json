@@ -1,0 +1,6 @@
+{
+  "name": "Chemiverse",
+  "description": "Đấu trường Hóa học 3 chế độ tương tác: Ghép Hợp Chất, Hầm Mỏ Nguyên Tố, Đấu Trường Phản Xạ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

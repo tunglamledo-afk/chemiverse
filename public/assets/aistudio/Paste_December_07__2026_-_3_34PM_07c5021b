@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemiverse - Đấu Trường Hóa Học Tương Tác</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #10192d;
+      --panel-2: #17233c;
+      --border: #253659;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #a855f7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 25, 45, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 3px;
+    }
+
+    .status-badge {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-open {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .status-closed {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.2s, background 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #273449;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-success {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .alert-info {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .mode-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .mode-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .mode-card h3 {
+      font-size: 1.02rem;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .mode-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0b1324;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .hud-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      font-weight: 600;
+    }
+
+    .arena-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .recipe-display {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 58px;
+      background: #0b1324;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .atom-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .atom-btn {
+      min-width: 54px;
+      padding: 10px 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .atom-btn:hover {
+      border-color: var(--primary);
+      background: #1e293b;
+    }
+
+    .mine-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mine-tile {
+      aspect-ratio: 1 / 0.85;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .mine-tile:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #172554;
+    }
+
+    .mine-tile.dug-good {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .mine-tile.dug-bad {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #162238;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 7px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .review-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .admin-panel {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--panel));
+      margin-bottom: 18px;
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tag-banned {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      margin: 4px 6px 0 0;
+    }
+
+    .tag-banned button {
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Chemiverse</h1>
+        <p>Đấu trường Hóa học 3 chế độ tương tác</p>
+      </div>
+      <div id="gateBadge" class="status-badge status-open">Cổng trò chơi: ĐANG MỞ</div>
+    </header>
+
+    <section id="adminSection" class="card admin-panel hidden">
+      <h2>
+        <span>Bảng điều khiển Quản trị viên</span>
+        <button class="btn-secondary" onclick="logoutSession()">Thoát phiên</button>
+      </h2>
+      <div class="admin-actions">
+        <button id="toggleGateBtn" class="btn-warning" onclick="toggleGameGate()">Đóng cổng trò chơi</button>
+        <button class="btn-danger" onclick="clearLeaderboard()">Xóa trắng bảng xếp hạng</button>
+        <button class="btn-danger" onclick="clearReviews()">Xóa trắng khung đánh giá</button>
+      </div>
+
+      <div class="form-group">
+        <label>Cấm người chơi theo Tên (không cho vào chơi hoặc hiển thị trên BXH)</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="banNameInput" placeholder="Nhập chính xác tên người chơi cần cấm..." />
+          <button class="btn-danger" onclick="banPlayer()">Cấm</button>
+        </div>
+      </div>
+
+      <div>
+        <label>Danh sách đang bị cấm:</label>
+        <div id="bannedListContainer" class="empty-state" style="padding: 12px;">Chưa có người chơi nào bị cấm.</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div>
+        <section id="entryCard" class="card">
+          <h2>Tham gia Chemiverse</h2>
+          <div id="entryMessage" class="alert alert-error hidden"></div>
+
+          <div class="form-group">
+            <label for="playerName">Tên</label>
+            <input type="text" id="playerName" placeholder="Nhập tên của bạn" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="playerClass">Lớp</label>
+            <input type="text" id="playerClass" placeholder="Ví dụ: 13ICT" autocomplete="off" />
+          </div>
+
+          <button class="btn-primary" style="width: 100%;" onclick="handleEnter()">Vào trò chơi</button>
+        </section>
+
+        <section id="gameCard" class="card hidden">
+          <h2>
+            <span id="welcomePlayer">Xin chào!</span>
+            <div style="display: flex; gap: 8px;">
+              <button id="backLobbyBtn" class="btn-secondary hidden" onclick="showLobby()">Chọn chế độ</button>
+              <button class="btn-secondary" onclick="logoutSession()">Đổi người chơi</button>
+            </div>
+          </h2>
+
+          <div id="closedNotice" class="alert alert-error hidden">
+            Cổng trò chơi hiện đang đóng bởi quản trị viên. Vui lòng quay lại sau!
+          </div>
+
+          <div id="lobbyView">
+            <p style="color: var(--muted); font-size: 0.92rem;">
+              Chọn một chế độ để tích lũy điểm vào Bảng xếp hạng tổng:
+            </p>
+            <div class="mode-grid">
+              <div class="mode-card">
+                <div>
+                  <span class="mode-tag">60 GIÂY</span>
+                  <h3>Ghép Hợp Chất</h3>
+                  <p>Chọn đúng các nguyên tố theo đúng tỷ lệ nguyên tử để tổng hợp hợp chất mục tiêu.</p>
+                </div>
+                <button class="btn-primary" onclick="startCompoundMode()">Chơi ngay</button>
+              </div>
+
+              <div class="mode-card">
+                <div>
+                  <span class="mode-tag">KHÁM PHÁ</span>
+                  <h3>Hầm Mỏ Nguyên Tố</h3>
+                  <p>Khai thác đúng các ô nguyên tố thỏa mãn gợi ý hóa học, tránh đào nhầm bẫy khí độc.</p>
+                </div>
+                <button class="btn-primary" onclick="startMineMode()">Chơi ngay</button>
+              </div>
+
+              <div class="mode-card">
+                <div>
+                  <span class="mode-tag">TỐC ĐỘ</span>
+                  <h3>Đấu Trường Phản Xạ</h3>
+                  <p>Trả lời nhanh chuỗi câu hỏi phản ứng, tính chất hóa học và nhận diện chất.</p>
+                </div>
+                <button class="btn-primary" onclick="startReflexMode()">Chơi ngay</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="compoundView" class="hidden">
+            <div class="hud-bar">
+              <span class="hud-pill" id="compTimer">Thời gian: 60s</span>
+              <span class="hud-pill" id="compScore">Điểm lượt: 0</span>
+              <span class="hud-pill" id="compCombo">Chuỗi đúng: 0</span>
+            </div>
+            <div class="arena-box">
+              <div style="color: var(--muted); font-size: 0.88rem;">Hợp chất cần tổng hợp:</div>
+              <h3 id="compTargetTitle" style="font-size: 1.25rem; color: #f8fafc; margin-top: 4px;"></h3>
+              <p id="compTargetHint" style="color: var(--muted); font-size: 0.86rem; margin-top: 4px;"></p>
+
+              <div class="recipe-display" id="compCurrentAtoms">Chưa chọn nguyên tử nào</div>
+
+              <div class="atom-chips" id="compAtomButtons"></div>
+
+              <div style="display: flex; gap: 10px; justify-content: center; margin-top: 12px;">
+                <button class="btn-secondary" onclick="clearSelectedAtoms()">Xóa chọn</button>
+                <button class="btn-primary" onclick="submitCompound()">Tổng hợp</button>
+              </div>
+              <p id="compFeedback" style="text-align: center; margin-top: 10px; font-size: 0.9rem; min-height: 20px;"></p>
+            </div>
+          </div>
+
+          <div id="mineView" class="hidden">
+            <div class="hud-bar">
+              <span class="hud-pill" id="mineRound">Vòng: 1 / 4</span>
+              <span class="hud-pill" id="mineScore">Điểm lượt: 0</span>
+              <span class="hud-pill" id="mineLives">Lượt đào sai còn: 3</span>
+            </div>
+            <div class="arena-box">
+              <div style="color: var(--muted); font-size: 0.88rem;">Nhiệm vụ khai thác:</div>
+              <h3 id="minePrompt" style="font-size: 1.12rem; color: #f8fafc; margin-top: 4px;"></h3>
+              <p id="mineSubPrompt" style="color: var(--primary); font-size: 0.86rem; margin-top: 4px;"></p>
+              <div class="mine-grid" id="mineGrid"></div>
+              <p id="mineFeedback" style="text-align: center; margin-top: 12px; font-size: 0.9rem; min-height: 20px;"></p>
+            </div>
+          </div>
+
+          <div id="reflexView" class="hidden">
+            <div class="hud-bar">
+              <span class="hud-pill" id="reflexProgress">Câu 1 / 8</span>
+              <span class="hud-pill" id="reflexTimer">Còn lại: 12s</span>
+              <span class="hud-pill" id="reflexScore">Điểm lượt: 0</span>
+            </div>
+            <div class="arena-box">
+              <p id="reflexQuestion" style="font-weight: 600; font-size: 1.05rem; margin-bottom: 10px;"></p>
+              <div id="reflexOptions"></div>
+              <p id="reflexFeedback" style="margin-top: 10px; font-size: 0.9rem; min-height: 20px;"></p>
+            </div>
+          </div>
+
+          <div id="summaryView" class="arena-box hidden" style="text-align: center;">
+            <h3 id="summaryTitle" style="color: var(--primary); font-size: 1.25rem; margin-bottom: 8px;"></h3>
+            <p id="summaryDetail" style="color: var(--text); margin-bottom: 16px;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn-primary" id="replayModeBtn">Chơi lại chế độ này</button>
+              <button class="btn-secondary" onclick="showLobby()">Đổi chế độ khác</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top: 18px;">
+          <h2>Khung đánh giá</h2>
+          <div id="reviewFormWrapper" class="hidden" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="reviewRating">Mức đánh giá</label>
+              <select id="reviewRating">
+                <option value="5">5 sao - Rất hay</option>
+                <option value="4">4 sao - Tốt</option>
+                <option value="3">3 sao - Bình thường</option>
+                <option value="2">2 sao - Cần cải thiện</option>
+                <option value="1">1 sao - Chưa ổn</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reviewContent">Nhận xét của bạn</label>
+              <textarea id="reviewContent" rows="2" placeholder="Nhập cảm nhận về trò chơi..."></textarea>
+            </div>
+            <button class="btn-primary" onclick="submitReview()">Gửi đánh giá</button>
+          </div>
+
+          <div id="reviewsContainer" class="empty-state">
+            Chưa có đánh giá nào.
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h2>Bảng xếp hạng</h2>
+          <div id="leaderboardContainer" class="empty-state">
+            Bảng xếp hạng hiện đang trống.
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      LEADERBOARD: "chemiverse_leaderboard_full_v1",
+      REVIEWS: "chemiverse_reviews_full_v1",
+      BANNED: "chemiverse_banned_full_v1",
+      GATE_OPEN: "chemiverse_gate_open_full_v1"
+    };
+
+    const _0x1a = "13ICT";
+    const _0x2b = [
+      57, 35, 118, 75, 33, 109, 80, 57, 48, 36, 120, 76, 56, 64, 113, 82, 53,
+      124, 36, 119, 90, 49, 42, 110, 66, 52, 94, 116, 89, 55, 37, 99, 71, 111
+    ].map(c => String.fromCharCode(c)).join("");
+
+    const COMPOUNDS = [
+      { name: "Nước (H₂O)", hint: "2 nguyên tử Hidro + 1 nguyên tử Oxi", atoms: ["H", "H", "O"], pool: ["H", "O", "C", "N", "Na", "Cl"] },
+      { name: "Khí Cacbonic (CO₂)", hint: "1 nguyên tử Cacbon + 2 nguyên tử Oxi", atoms: ["C", "O", "O"], pool: ["C", "O", "H", "S", "N", "Ca"] },
+      { name: "Muối ăn (NaCl)", hint: "1 nguyên tử Natri + 1 nguyên tử Clo", atoms: ["Na", "Cl"], pool: ["Na", "Cl", "K", "O", "H", "Mg"] },
+      { name: "Amoniac (NH₃)", hint: "1 nguyên tử Nito + 3 nguyên tử Hidro", atoms: ["N", "H", "H", "H"], pool: ["N", "H", "O", "C", "S", "Cl"] },
+      { name: "Khí Metan (CH₄)", hint: "1 nguyên tử Cacbon + 4 nguyên tử Hidro", atoms: ["C", "H", "H", "H", "H"], pool: ["C", "H", "O", "N", "Cl", "Na"] },
+      { name: "Axit Clohidric (HCl)", hint: "1 nguyên tử Hidro + 1 nguyên tử Clo", atoms: ["H", "Cl"], pool: ["H", "Cl", "O", "S", "Na", "K"] },
+      { name: "Lưu huỳnh đioxit (SO₂)", hint: "1 nguyên tử Lưu huỳnh + 2 nguyên tử Oxi", atoms: ["S", "O", "O"], pool: ["S", "O", "C", "H", "N", "Fe"] },
+      { name: "Vôi sống (CaO)", hint: "1 nguyên tử Canxi + 1 nguyên tử Oxi", atoms: ["Ca", "O"], pool: ["Ca", "O", "C", "H", "Mg", "Cl"] },
+      { name: "Axit Sunfuric (H₂SO₄)", hint: "2 Hidro + 1 Lưu huỳnh + 4 Oxi", atoms: ["H", "H", "S", "O", "O", "O", "O"], pool: ["H", "S", "O", "N", "C", "Cl"] }
+    ];
+
+    const MINE_ROUNDS = [
+      {
+        title: "Khai thác các KIM LOẠI KIỀM (nhóm IA)",
+        targets: ["Li", "Na", "K", "Rb"],
+        decoys: ["Mg", "Ca", "Fe", "Cu", "Al", "Cl", "O", "Ne"]
+      },
+      {
+        title: "Khai thác các KHÍ HIẾM (nhóm VIIIA)",
+        targets: ["He", "Ne", "Ar", "Kr"],
+        decoys: ["H", "N", "O", "Cl", "F", "Na", "C", "S"]
+      },
+      {
+        title: "Khai thác các nguyên tố HALOGEN (nhóm VIIA)",
+        targets: ["F", "Cl", "Br", "I"],
+        decoys: ["O", "S", "N", "P", "Na", "K", "He", "Zn"]
+      },
+      {
+        title: "Khai thác các KIM LOẠI KIỀM THỔ (nhóm IIA)",
+        targets: ["Be", "Mg", "Ca", "Ba"],
+        decoys: ["Na", "K", "Al", "Fe", "Ag", "Au", "Si", "Br"]
+      }
+    ];
+
+    const REFLEX_QUESTIONS = [
+      { q: "Kim loại nào tác dụng mãnh liệt với nước ở nhiệt độ thường tạo dung dịch kiềm và khí H₂?", options: ["Đồng (Cu)", "Natri (Na)", "Bạc (Ag)", "Sắt (Fe)"], answer: 1 },
+      { q: "Khí nào làm đục nước vôi trong dư?", options: ["O₂", "N₂", "CO₂", "H₂"], answer: 2 },
+      { q: "Quỳ tím chuyển sang màu gì khi nhúng vào dung dịch HCl?", options: ["Xanh", "Đỏ", "Vàng", "Không đổi màu"], answer: 1 },
+      { q: "Nguyên tố nào phổ biến nhất trong vỏ Trái Đất?", options: ["Sắt (Fe)", "Silic (Si)", "Oxi (O)", "Nhôm (Al)"], answer: 2 },
+      { q: "Công thức hóa học của đá vôi là gì?", options: ["CaO", "Ca(OH)₂", "CaCO₃", "CaCl₂"], answer: 2 },
+      { q: "Phản ứng giữa axit và bazơ tạo thành muối và nước gọi là phản ứng gì?", options: ["Phản ứng phân hủy", "Phản ứng trung hòa", "Phản ứng thế", "Phản ứng trùng hợp"], answer: 1 },
+      { q: "Kim loại nào ở thể lỏng tại điều kiện thường?", options: ["Thủy ngân (Hg)", "Chì (Pb)", "Kẽm (Zn)", "Magie (Mg)"], answer: 0 },
+      { q: "Chất nào dùng để nhận biết hồ tinh bột tạo màu xanh tím đặc trưng?", options: ["Nước brom", "Dung dịch iot (I₂)", "Quỳ tím", "Phenolphtalein"], answer: 1 },
+      { q: "Số hiệu nguyên tử của Cacbon (C) là bao nhiêu?", options: ["4", "6", "8", "12"], answer: 1 },
+      { q: "Khí nào nhẹ nhất trong tất cả các chất khí?", options: ["Heli (He)", "Hidro (H₂)", "Metan (CH₄)", "Amoniac (NH₃)"], answer: 1 }
+    ];
+
+    let currentUser = null;
+    let isAdmin = false;
+    let activeTimer = null;
+
+    let compTimeLeft = 60;
+    let compCurrentScore = 0;
+    let compComboCount = 0;
+    let currentCompound = null;
+    let selectedAtoms = [];
+
+    let mineRoundIdx = 0;
+    let mineCurrentScore = 0;
+    let mineLivesLeft = 3;
+    let mineFoundCount = 0;
+
+    let reflexDeck = [];
+    let reflexIdx = 0;
+    let reflexCurrentScore = 0;
+    let reflexTimeLeft = 12;
+
+    function clearActiveTimer() {
+      if (activeTimer) {
+        clearInterval(activeTimer);
+        activeTimer = null;
+      }
+    }
+
+    function getLeaderboard() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.LEADERBOARD)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLeaderboard(list) {
+      localStorage.setItem(STORAGE_KEYS.LEADERBOARD, JSON.stringify(list));
+      renderLeaderboard();
+    }
+
+    function getReviews() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.REVIEWS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReviews(list) {
+      localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(list));
+      renderReviews();
+    }
+
+    function getBannedList() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.BANNED)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBannedList(list) {
+      localStorage.setItem(STORAGE_KEYS.BANNED, JSON.stringify(list));
+      renderBannedList();
+    }
+
+    function isGateOpen() {
+      const raw = localStorage.getItem(STORAGE_KEYS.GATE_OPEN);
+      return raw === null ? true : raw === "true";
+    }
+
+    function setGateOpen(status) {
+      localStorage.setItem(STORAGE_KEYS.GATE_OPEN, String(status));
+      updateGateUI();
+    }
+
+    function normalizeName(name) {
+      return name.trim().toLowerCase();
+    }
+
+    function isPlayerBanned(name) {
+      const target = normalizeName(name);
+      return getBannedList().some(item => normalizeName(item) === target);
+    }
+
+    function updateGateUI() {
+      const open = isGateOpen();
+      const badge = document.getElementById("gateBadge");
+      const toggleBtn = document.getElementById("toggleGateBtn");
+      const closedNotice = document.getElementById("closedNotice");
+
+      if (open) {
+        badge.textContent = "Cổng trò chơi: ĐANG MỞ";
+        badge.className = "status-badge status-open";
+        if (toggleBtn) {
+          toggleBtn.textContent = "Đóng cổng trò chơi";
+          toggleBtn.className = "btn-warning";
+        }
+        if (closedNotice) closedNotice.classList.add("hidden");
+      } else {
+        badge.textContent = "Cổng trò chơi: ĐANG ĐÓNG";
+        badge.className = "status-badge status-closed";
+        if (toggleBtn) {
+          toggleBtn.textContent = "Mở cổng trò chơi";
+          toggleBtn.className = "btn-success";
+        }
+        if (closedNotice) closedNotice.classList.remove("hidden");
+        if (currentUser && !isAdmin) {
+          clearActiveTimer();
+          hideAllGameViews();
+        }
+      }
+    }
+
+    function showEntryError(msg) {
+      const el = document.getElementById("entryMessage");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function hideEntryError() {
+      document.getElementById("entryMessage").classList.add("hidden");
+    }
+
+    function handleEnter() {
+      hideEntryError();
+      const rawName = document.getElementById("playerName").value.trim();
+      const rawClass = document.getElementById("playerClass").value.trim();
+
+      if (!rawName || !rawClass) {
+        showEntryError("Vui lòng nhập đầy đủ Tên và Lớp.");
+        return;
+      }
+
+      if (rawName === _0x2b && rawClass.toUpperCase() === _0x1a) {
+        isAdmin = true;
+        currentUser = { name: "Quản trị viên", className: _0x1a };
+        document.getElementById("entryCard").classList.add("hidden");
+        document.getElementById("adminSection").classList.remove("hidden");
+        document.getElementById("reviewFormWrapper").classList.add("hidden");
+        renderBannedList();
+        updateGateUI();
+        return;
+      }
+
+      if (isPlayerBanned(rawName)) {
+        showEntryError("Tài khoản/tên này hiện đang bị hạn chế tham gia.");
+        return;
+      }
+
+      if (!isGateOpen()) {
+        showEntryError("Cổng trò chơi hiện đang đóng. Vui lòng quay lại sau!");
+        return;
+      }
+
+      isAdmin = false;
+      currentUser = { name: rawName, className: rawClass };
+
+      document.getElementById("entryCard").classList.add("hidden");
+      document.getElementById("gameCard").classList.remove("hidden");
+      document.getElementById("reviewFormWrapper").classList.remove("hidden");
+      document.getElementById("welcomePlayer").textContent = `${rawName} (${rawClass})`;
+
+      showLobby();
+    }
+
+    function logoutSession() {
+      clearActiveTimer();
+      isAdmin = false;
+      currentUser = null;
+      document.getElementById("playerName").value = "";
+      document.getElementById("playerClass").value = "";
+      hideEntryError();
+
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("gameCard").classList.add("hidden");
+      document.getElementById("reviewFormWrapper").classList.add("hidden");
+      document.getElementById("entryCard").classList.remove("hidden");
+    }
+
+    function hideAllGameViews() {
+      ["lobbyView", "compoundView", "mineView", "reflexView", "summaryView"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function showLobby() {
+      clearActiveTimer();
+      hideAllGameViews();
+      document.getElementById("backLobbyBtn").classList.add("hidden");
+      if (isGateOpen()) {
+        document.getElementById("lobbyView").classList.remove("hidden");
+      } else {
+        document.getElementById("closedNotice").classList.remove("hidden");
+      }
+    }
+
+    function checkSessionValid() {
+      if (!currentUser || isAdmin) return false;
+      if (isPlayerBanned(currentUser.name)) {
+        logoutSession();
+        return false;
+      }
+      if (!isGateOpen()) {
+        updateGateUI();
+        return false;
+      }
+      return true;
+    }
+
+    function recordRunScore(modeName, earnedPoints) {
+      if (!currentUser || isAdmin || isPlayerBanned(currentUser.name) || earnedPoints <= 0) return;
+      const list = getLeaderboard();
+      const idx = list.findIndex(
+        item =>
+          normalizeName(item.name) === normalizeName(currentUser.name) &&
+          item.className.toLowerCase() === currentUser.className.toLowerCase()
+      );
+
+      if (idx >= 0) {
+        list[idx].score += earnedPoints;
+        list[idx].lastMode = modeName;
+      } else {
+        list.push({
+          name: currentUser.name,
+          className: currentUser.className,
+          score: earnedPoints,
+          lastMode: modeName
+        });
+      }
+
+      list.sort((a, b) => b.score - a.score);
+      saveLeaderboard(list);
+    }
+
+    function finishGameRun(modeTitle, earnedPoints, replayFn) {
+      clearActiveTimer();
+      recordRunScore(modeTitle, earnedPoints);
+      hideAllGameViews();
+      document.getElementById("backLobbyBtn").classList.remove("hidden");
+      document.getElementById("summaryView").classList.remove("hidden");
+      document.getElementById("summaryTitle").textContent = `Hoàn thành: ${modeTitle}`;
+      document.getElementById("summaryDetail").textContent =
+        `${currentUser.name} (${currentUser.className}) nhận được +${earnedPoints} điểm vào Bảng xếp hạng tổng!`;
+      document.getElementById("replayModeBtn").onclick = replayFn;
+    }
+
+    function startCompoundMode() {
+      if (!checkSessionValid()) return;
+      clearActiveTimer();
+      hideAllGameViews();
+      document.getElementById("backLobbyBtn").classList.remove("hidden");
+      document.getElementById("compoundView").classList.remove("hidden");
+
+      compTimeLeft = 60;
+      compCurrentScore = 0;
+      compComboCount = 0;
+      updateCompoundHud();
+      nextCompoundTarget();
+
+      activeTimer = setInterval(() => {
+        if (!checkSessionValid()) return;
+        compTimeLeft--;
+        updateCompoundHud();
+        if (compTimeLeft <= 0) {
+          finishGameRun("Ghép Hợp Chất 60s", compCurrentScore, startCompoundMode);
+        }
+      }, 1000);
+    }
+
+    function updateCompoundHud() {
+      document.getElementById("compTimer").textContent = `Thời gian: ${compTimeLeft}s`;
+      document.getElementById("compScore").textContent = `Điểm lượt: ${compCurrentScore}`;
+      document.getElementById("compCombo").textContent = `Chuỗi đúng: ${compComboCount}`;
+    }
+
+    function nextCompoundTarget() {
+      selectedAtoms = [];
+      currentCompound = COMPOUNDS[Math.floor(Math.random() * COMPOUNDS.length)];
+      document.getElementById("compTargetTitle").textContent = currentCompound.name;
+      document.getElementById("compTargetHint").textContent = currentCompound.hint;
+      document.getElementById("compFeedback").textContent = "";
+      renderSelectedAtoms();
+
+      const btnWrap = document.getElementById("compAtomButtons");
+      btnWrap.innerHTML = "";
+      currentCompound.pool.forEach(sym => {
+        const btn = document.createElement("button");
+        btn.className = "atom-btn";
+        btn.textContent = sym;
+        btn.onclick = () => {
+          if (selectedAtoms.length < 10) {
+            selectedAtoms.push(sym);
+            renderSelectedAtoms();
+          }
+        };
+        btnWrap.appendChild(btn);
+      });
+    }
+
+    function renderSelectedAtoms() {
+      const box = document.getElementById("compCurrentAtoms");
+      if (selectedAtoms.length === 0) {
+        box.textContent = "Chưa chọn nguyên tử nào";
+        return;
+      }
+      box.textContent = selectedAtoms.join(" + ");
+    }
+
+    function clearSelectedAtoms() {
+      selectedAtoms = [];
+      renderSelectedAtoms();
+    }
+
+    function submitCompound() {
+      if (!checkSessionValid() || !currentCompound) return;
+      const expected = [...currentCompound.atoms].sort().join(",");
+      const actual = [...selectedAtoms].sort().join(",");
+      const fb = document.getElementById("compFeedback");
+
+      if (expected === actual) {
+        compComboCount++;
+        const bonus = Math.min(compComboCount * 5, 25);
+        const gained = 25 + bonus;
+        compCurrentScore += gained;
+        fb.style.color = "#4ade80";
+        fb.textContent = `Chính xác! +${gained} điểm`;
+        updateCompoundHud();
+        setTimeout(() => {
+          if (compTimeLeft > 0) nextCompoundTarget();
+        }, 450);
+      } else {
+        compComboCount = 0;
+        fb.style.color = "#f87171";
+        fb.textContent = "Chưa đúng tỷ lệ nguyên tử, thử lại nhé!";
+        updateCompoundHud();
+      }
+    }
+
+    function startMineMode() {
+      if (!checkSessionValid()) return;
+      clearActiveTimer();
+      hideAllGameViews();
+      document.getElementById("backLobbyBtn").classList.remove("hidden");
+      document.getElementById("mineView").classList.remove("hidden");
+
+      mineRoundIdx = 0;
+      mineCurrentScore = 0;
+      mineLivesLeft = 3;
+      loadMineRound();
+    }
+
+    function loadMineRound() {
+      if (!checkSessionValid()) return;
+      if (mineRoundIdx >= MINE_ROUNDS.length || mineLivesLeft <= 0) {
+        finishGameRun("Hầm Mỏ Nguyên Tố", mineCurrentScore, startMineMode);
+        return;
+      }
+
+      const round = MINE_ROUNDS[mineRoundIdx];
+      mineFoundCount = 0;
+
+      document.getElementById("mineRound").textContent = `Vòng: ${mineRoundIdx + 1} / ${MINE_ROUNDS.length}`;
+      document.getElementById("mineScore").textContent = `Điểm lượt: ${mineCurrentScore}`;
+      document.getElementById("mineLives").textContent = `Lượt đào sai còn: ${mineLivesLeft}`;
+      document.getElementById("minePrompt").textContent = round.title;
+      document.getElementById("mineSubPrompt").textContent = `Cần tìm đủ ${round.targets.length} quặng nguyên tố đúng trong 12 ô`;
+      document.getElementById("mineFeedback").textContent = "";
+
+      const tiles = [
+        ...round.targets.map(sym => ({ sym, valid: true })),
+        ...round.decoys.map(sym => ({ sym, valid: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById("mineGrid");
+      grid.innerHTML = "";
+      tiles.forEach(tile => {
+        const btn = document.createElement("button");
+        btn.className = "mine-tile";
+        btn.innerHTML = `<span>${tile.sym}</span><small style="color:var(--muted);font-weight:400;">Quặng</small>`;
+        btn.onclick = () => {
+          if (!checkSessionValid() || btn.disabled) return;
+          btn.disabled = true;
+          const fb = document.getElementById("mineFeedback");
+
+          if (tile.valid) {
+            btn.classList.add("dug-good");
+            btn.innerHTML = `<span>${tile.sym}</span><small>+20đ</small>`;
+            mineCurrentScore += 20;
+            mineFoundCount++;
+            document.getElementById("mineScore").textContent = `Điểm lượt: ${mineCurrentScore}`;
+            fb.style.color = "#4ade80";
+            fb.textContent = `Khai thác trúng ${tile.sym}! (${mineFoundCount}/${round.targets.length})`;
+
+            if (mineFoundCount === round.targets.length) {
+              mineCurrentScore += 20;
+              setTimeout(() => {
+                mineRoundIdx++;
+                loadMineRound();
+              }, 700);
+            }
+          } else {
+            btn.classList.add("dug-bad");
+            btn.innerHTML = `<span>${tile.sym}</span><small>Sai nhóm</small>`;
+            mineLivesLeft--;
+            document.getElementById("mineLives").textContent = `Lượt đào sai còn: ${mineLivesLeft}`;
+            fb.style.color = "#f87171";
+            fb.textContent = `Đào nhầm ${tile.sym}! Mất 1 lượt sai.`;
+
+            if (mineLivesLeft <= 0) {
+              setTimeout(() => {
+                finishGameRun("Hầm Mỏ Nguyên Tố", mineCurrentScore, startMineMode);
+              }, 700);
+            }
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function startReflexMode() {
+      if (!checkSessionValid()) return;
+      clearActiveTimer();
+      hideAllGameViews();
+      document.getElementById("backLobbyBtn").classList.remove("hidden");
+      document.getElementById("reflexView").classList.remove("hidden");
+
+      reflexDeck = [...REFLEX_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 8);
+      reflexIdx = 0;
+      reflexCurrentScore = 0;
+      loadReflexQuestion();
+    }
+
+    function loadReflexQuestion() {
+      clearActiveTimer();
+      if (!checkSessionValid()) return;
+      if (reflexIdx >= reflexDeck.length) {
+        finishGameRun("Đấu Trường Phản Xạ", reflexCurrentScore, startReflexMode);
+        return;
+      }
+
+      reflexTimeLeft = 12;
+      const item = reflexDeck[reflexIdx];
+      document.getElementById("reflexProgress").textContent = `Câu ${reflexIdx + 1} / ${reflexDeck.length}`;
+      document.getElementById("reflexTimer").textContent = `Còn lại: ${reflexTimeLeft}s`;
+      document.getElementById("reflexScore").textContent = `Điểm lượt: ${reflexCurrentScore}`;
+      document.getElementById("reflexQuestion").textContent = item.q;
+      document.getElementById("reflexFeedback").textContent = "";
+
+      const wrap = document.getElementById("reflexOptions");
+      wrap.innerHTML = "";
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+        btn.onclick = () => answerReflex(idx);
+        wrap.appendChild(btn);
+      });
+
+      activeTimer = setInterval(() => {
+        if (!checkSessionValid()) return;
+        reflexTimeLeft--;
+        document.getElementById("reflexTimer").textContent = `Còn lại: ${reflexTimeLeft}s`;
+        if (reflexTimeLeft <= 0) {
+          clearActiveTimer();
+          const fb = document.getElementById("reflexFeedback");
+          fb.style.color = "#f87171";
+          fb.textContent = "Hết giờ cho câu này!";
+          setTimeout(() => {
+            reflexIdx++;
+            loadReflexQuestion();
+          }, 650);
+        }
+      }, 1000);
+    }
+
+    function answerReflex(chosenIdx) {
+      clearActiveTimer();
+      if (!checkSessionValid()) return;
+      const item = reflexDeck[reflexIdx];
+      const fb = document.getElementById("reflexFeedback");
+      document.querySelectorAll("#reflexOptions button").forEach(b => (b.disabled = true));
+
+      if (chosenIdx === item.answer) {
+        const speedBonus = Math.max(reflexTimeLeft * 2, 2);
+        const gained = 15 + speedBonus;
+        reflexCurrentScore += gained;
+        document.getElementById("reflexScore").textContent = `Điểm lượt: ${reflexCurrentScore}`;
+        fb.style.color = "#4ade80";
+        fb.textContent = `Chuẩn xác! +${gained} điểm (tốc độ +${speedBonus})`;
+      } else {
+        fb.style.color = "#f87171";
+        fb.textContent = `Chưa chính xác! Đáp án đúng: ${item.options[item.answer]}`;
+      }
+
+      setTimeout(() => {
+        reflexIdx++;
+        loadReflexQuestion();
+      }, 750);
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById("leaderboardContainer");
+      const banned = getBannedList().map(normalizeName);
+      const list = getLeaderboard().filter(item => !banned.includes(normalizeName(item.name)));
+
+      if (list.length === 0) {
+        container.className = "empty-state";
+        container.innerHTML = "Bảng xếp hạng hiện đang trống.";
+        return;
+      }
+
+      container.className = "";
+      const rows = list
+        .map(
+          (item, index) => `
+          <tr>
+            <td>#${index + 1}</td>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${escapeHtml(item.className)}</td>
+            <td><strong>${item.score}</strong></td>
+          </tr>
+        `
+        )
+        .join("");
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Tên</th>
+              <th>Lớp</th>
+              <th>Điểm</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function submitReview() {
+      if (!currentUser || isAdmin || isPlayerBanned(currentUser.name)) return;
+      const rating = Number(document.getElementById("reviewRating").value);
+      const content = document.getElementById("reviewContent").value.trim();
+      if (!content) return;
+
+      const list = getReviews();
+      list.unshift({
+        name: currentUser.name,
+        className: currentUser.className,
+        rating,
+        content,
+        time: new Date().toLocaleString("vi-VN")
+      });
+
+      document.getElementById("reviewContent").value = "";
+      saveReviews(list);
+    }
+
+    function renderReviews() {
+      const container = document.getElementById("reviewsContainer");
+      const banned = getBannedList().map(normalizeName);
+      const list = getReviews().filter(item => !banned.includes(normalizeName(item.name)));
+
+      if (list.length === 0) {
+        container.className = "empty-state";
+        container.innerHTML = "Chưa có đánh giá nào.";
+        return;
+      }
+
+      container.className = "";
+      container.innerHTML = list
+        .map(
+          item => `
+          <div class="review-item">
+            <div class="review-header">
+              <span><strong>${escapeHtml(item.name)}</strong> (${escapeHtml(item.className)}) • ${"★".repeat(item.rating)}</span>
+              <span>${escapeHtml(item.time)}</span>
+            </div>
+            <div>${escapeHtml(item.content)}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function toggleGameGate() {
+      if (!isAdmin) return;
+      setGateOpen(!isGateOpen());
+    }
+
+    function clearLeaderboard() {
+      if (!isAdmin) return;
+      if (!confirm("Bạn có chắc muốn xóa trắng toàn bộ bảng xếp hạng?")) return;
+      saveLeaderboard([]);
+    }
+
+    function clearReviews() {
+      if (!isAdmin) return;
+      if (!confirm("Bạn có chắc muốn xóa trắng toàn bộ khung đánh giá?")) return;
+      saveReviews([]);
+    }
+
+    function banPlayer() {
+      if (!isAdmin) return;
+      const input = document.getElementById("banNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      const list = getBannedList();
+      if (!list.some(item => normalizeName(item) === normalizeName(name))) {
+        list.push(name);
+        saveBannedList(list);
+      }
+
+      input.value = "";
+      renderLeaderboard();
+      renderReviews();
+    }
+
+    function unbanPlayer(name) {
+      if (!isAdmin) return;
+      const list = getBannedList().filter(item => normalizeName(item) !== normalizeName(name));
+      saveBannedList(list);
+      renderLeaderboard();
+      renderReviews();
+    }
+
+    function renderBannedList() {
+      const container = document.getElementById("bannedListContainer");
+      const list = getBannedList();
+
+      if (list.length === 0) {
+        container.className = "empty-state";
+        container.style.padding = "12px";
+        container.innerHTML = "Chưa có người chơi nào bị cấm.";
+        return;
+      }
+
+      container.className = "";
+      container.style.padding = "4px 0";
+      container.innerHTML = list
+        .map(
+          name => `
+          <span class="tag-banned">
+            ${escapeHtml(name)}
+            <button onclick="unbanPlayer('${escapeJs(name)}')">Gỡ</button>
+          </span>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\/g, "\\").replace(/'/g, "\'");
+    }
+
+    window.addEventListener("storage", () => {
+      updateGateUI();
+      renderLeaderboard();
+      renderReviews();
+      if (isAdmin) renderBannedList();
+    });
+
+    updateGateUI();
+    renderLeaderboard();
+    renderReviews();
+  </script>
+</body>
+</html>
